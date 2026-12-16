@@ -4,7 +4,6 @@ services:
     image: ghcr.io/lucasimgm/cael-vps:latest
     container_name: cael
     restart: unless-stopped
-    cpus: 3                         # deixa 1 núcleo da VPS livre para o resto
     environment:
       OPENAI_API_KEY: ${OPENAI_API_KEY}
       TOKEN_APP: ${TOKEN_APP}
