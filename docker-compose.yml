@@ -1,0 +1,28 @@
+# Stack do Portainer. Os segredos NÃO ficam aqui: preencha em "Environment variables" do stack.
+services:
+  cael:
+    image: ghcr.io/lucasimgm/cael-vps:latest
+    container_name: cael
+    restart: unless-stopped
+    cpus: 3                         # deixa 1 núcleo da VPS livre para o resto
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      TOKEN_APP: ${TOKEN_APP}
+      FINANCAS_TOKEN: ${FINANCAS_TOKEN}
+    ports:
+      # Só dentro da VPS. Quem leva até o PC é o "tailscale serve" (ver README).
+      - "127.0.0.1:8766:8766"
+    volumes:
+      - cael-dados:/app/dados       # modelos baixados (Whisper, Kitten)
+    networks:
+      - padrao
+      - financas                    # para falar com o serviço de finanças
+
+networks:
+  padrao: {}
+  financas:
+    external: true
+    name: financas_default          # a rede que o Portainer criou para o stack "financas"
+
+volumes:
+  cael-dados:

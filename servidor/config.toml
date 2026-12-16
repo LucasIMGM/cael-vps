@@ -1,0 +1,48 @@
+# Configuração do servidor do Cael. Os segredos (chave da OpenAI, tokens) ficam nas
+# variáveis de ambiente do stack no Portainer, não aqui.
+
+[geral]
+nome_assistente = "Cael"
+nome_usuario = "Lucas"
+cidade = "Recife"
+fuso = "America/Recife"
+
+[ativacao]
+# Jeitos de o Whisper escrever o nome. NÃO ponha "Caiu"/"Cair": são palavras comuns.
+nomes = ["Cael", "Kael"]
+modelo = "base"              # Whisper que escuta o nome (base = rápido; small = mais preciso)
+nucleos = 2                  # núcleos da VPS para o Whisper do nome
+
+[escuta]
+checar_nome_apos = 1.6       # segundos de fala para já checar o nome (e começar a transcrever ao vivo)
+esperar_pedido = 6           # depois de só "Cael", quanto tempo fica verde esperando o pedido
+janela_conversa = 7          # depois que ele fala, quanto tempo dá para continuar sem dizer o nome
+maximo_fala = 60             # corta falas muito longas
+
+[transcricao]
+# Comando: transcrito pela OpenAI enquanto você fala (o nome é sempre checado aqui na VPS).
+modelo_ao_vivo = "gpt-live-transcribe"
+# Reserva para áudio já completo (ex.: quando o nome só aparece no fim da frase).
+modelo_arquivo = "gpt-transcribe"
+palavras_chave = ["Cael"]
+# Última reserva, se a OpenAI falhar: Whisper rodando na própria VPS.
+modelo_local = "small"
+
+[cerebro]
+modelo_openai = "gpt-6-luna"
+raciocinio_openai = "none"   # none, low, medium, high... (none = responde mais rápido)
+pesquisa_web = true
+max_turnos_memoria = 12
+esquecer_apos_minutos = 15
+
+[voz]
+motor = "kitten"             # kitten (local, na VPS) ou edge (online, Microsoft)
+voz_kitten = "Rafael"        # Rafael, Thiago, Beatriz, Camila
+velocidade_kitten = 1.0
+nucleos = 2                  # núcleos da VPS para gerar a voz
+motor_reserva = "edge"       # se o Kitten falhar
+voz_edge = "pt-BR-AntonioNeural"
+
+[financas]
+# O serviço de finanças roda na mesma VPS; o Cael fala com ele pela rede interna do Docker.
+url = "http://financas:8765"

@@ -1,0 +1,11 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+websockets>=14
+numpy
+tzdata
+openai>=2
+requests
+faster-whisper>=1.1
+kittenml>=0.9.9
+edge-tts
+miniaudio

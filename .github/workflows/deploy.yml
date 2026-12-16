@@ -1,0 +1,73 @@
+name: Testar, construir e publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes (se falhar, nada é publicado)
+        run: |
+          pip install fastapi "uvicorn[standard]" "websockets>=14" numpy tzdata
+          python tests/teste_servidor.py
+          python tests/teste_app.py
+
+  servidor:
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nome da imagem (o GHCR só aceita minúsculas)
+        run: echo "IMAGEM=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: servidor
+          push: true
+          tags: |
+            ${{ env.IMAGEM }}:latest
+            ${{ env.IMAGEM }}:${{ github.sha }}
+      - name: Avisar o Portainer para atualizar o stack
+        env:
+          WEBHOOK: ${{ secrets.PORTAINER_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "Sem PORTAINER_WEBHOOK_URL: no Portainer, abra o stack cael e clique em 'Pull and redeploy'."
+            exit 0
+          fi
+          curl -fsS -X POST "$WEBHOOK" -o /dev/null -w "Portainer respondeu %{http_code}\n"
+
+  app-windows:
+    needs: testes
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Montar o Cael.exe
+        run: |
+          pip install -r app-pc/requirements.txt pyinstaller
+          pyinstaller --noconfirm --onefile --windowed --name Cael --collect-all pysilero_vad app-pc/main.py
+          mkdir pacote
+          copy dist\Cael.exe pacote\
+          copy app-pc\config.toml pacote\
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cael-app
+          path: pacote

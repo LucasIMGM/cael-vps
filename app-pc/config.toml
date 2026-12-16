@@ -1,0 +1,30 @@
+# Configuração do app do Cael no seu PC. Fica na mesma pasta do Cael.exe.
+
+[servidor]
+# Endereço do servidor do Cael na VPS (pelo Tailscale). O token é o TOKEN_APP do stack no Portainer.
+url = "wss://srv1296961.tail811794.ts.net:8444/ws"
+token = ""
+
+[audio]
+microfone = ""                 # vazio = o padrão do Windows (nome ou número; veja o log ao abrir)
+caixa_de_som = ""              # vazio = o padrão do Windows
+sensibilidade = 0.5            # 0 a 1: menor pega voz mais baixa (e mais ruído)
+silencio_para_encerrar = 1.2   # segundos calado que indicam que você terminou a frase
+
+[janela]
+sempre_por_cima = true         # a janelinha fica por cima das outras
+largura = 460
+
+# Programas que o Cael pode abrir: "nome que você fala" = "comando".
+# Ele SÓ consegue abrir o que estiver nesta lista.
+[programas]
+"navegador" = "chrome"
+"edge" = "msedge"
+"vs code" = "code"
+"explorador de arquivos" = "explorer"
+"bloco de notas" = "notepad"
+"calculadora" = "calc"
+"gerenciador de tarefas" = "taskmgr"
+"configurações" = "ms-settings:"
+"spotify" = "spotify:"
+"terminal" = "wt"

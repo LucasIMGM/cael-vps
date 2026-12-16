@@ -1,0 +1,5 @@
+numpy
+sounddevice
+pysilero-vad
+websockets>=14
+psutil
